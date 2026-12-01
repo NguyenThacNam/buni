@@ -115,6 +115,17 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
+			<!-- Không đóng secrets.properties vào jar: máy chủ có file bí mật riêng ở /etc/inolink/.
+			     Chỉ loại khỏi jar, không loại khỏi target/classes, nên spring-boot:run trên máy dev vẫn đọc được. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<configuration>
+					<excludes>
+						<exclude>secrets.properties</exclude>
+					</excludes>
+				</configuration>
+			</plugin>
 		</plugins>
 	</build>
 

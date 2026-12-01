@@ -46,7 +46,11 @@ tar -C / -czf $TAM/cau-hinh.tar.gz --ignore-failed-read \
     etc/nginx/sites-available/moodle.inolink.vn \
     etc/php/8.3/fpm/conf.d/99-moodle.ini etc/php/8.3/cli/conf.d/99-moodle.ini \
     etc/cron.d/moodle etc/cron.d/inolink-saoluu usr/local/sbin/inolink-saoluu \
-    etc/apt/sources.list.d/pgdg.sources 2>/dev/null || true
+    etc/apt/sources.list.d/pgdg.sources \
+    etc/inolink etc/systemd/system/inolink-backend.service etc/nginx/sites-available/lms.inolink.vn \
+    opt/inolink/backend.commit \
+    2>/dev/null || true
+# Backend: không sao lưu jar (build lại được từ git); backend.commit ghi jar đang chạy là commit nào.
 {
     echo "moodle:     $(git -C /var/www/moodle log -1 --format='%H %ad' --date=short)"
     grep '^\$release' /var/www/moodle/public/version.php

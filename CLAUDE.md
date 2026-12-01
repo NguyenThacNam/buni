@@ -66,6 +66,13 @@ BKAP-Courses-FE/                    ← gốc repo git
 | Kiểm tra backend biên dịch được | `BKAP-Courses`: `./mvnw -o clean compile`. Phải thấy dòng "Compiling N source files", xem mục Bẫy |
 | Chạy backend, cổng 8080 | `BKAP-Courses`: `./mvnw -o -q spring-boot:run` (chạy riêng, không nối thêm lệnh dự phòng phía sau) |
 
+| **Triển khai lên VPS** | Windows: `powershell -ExecutionPolicy Bypass -File trien-khaiackend	rien-khai.ps1` (code phải commit trước) |
+| Cài môi trường VPS (một lần) | VPS: `sudo bash cai-dat-vps.sh` (file ở `trien-khai/backend/`, chép lên bằng `scp`) |
+
+Trên VPS: backend là dịch vụ `inolink-backend` (`sudo systemctl status/restart inolink-backend`,
+nhật ký `sudo journalctl -u inolink-backend -f`), jar ở `/opt/inolink/backend.jar` (bản trước: `backend.jar.cu`),
+bí mật ở `/etc/inolink/backend.properties`. `secrets.properties` không bị đóng vào jar (`maven-jar-plugin` excludes).
+
 Tắt backend thì phải tắt hẳn tiến trình đang giữ cổng 8080. Chỉ dừng Maven thì JVM con vẫn sống,
 lần chạy sau bám nhầm vào bản cũ.
 
@@ -136,4 +143,9 @@ lần chạy sau bám nhầm vào bản cũ.
 - **Moodle trả lỗi kèm HTTP 200**, thân là JSON. Phải đọc thân, đừng tin mã trạng thái.
 - **Đường dẫn tương đối trong HTML từ Moodle**: lúc chạy dev, frontend ở 3001 còn backend ở 8080, nên phải ghép origin
   (`ganGocVaoHtml`). Khi build thật thì cùng origin, không cần.
+- **Script `.sh` soạn trên Windows bị đổi xuống dòng thành CRLF** (công cụ soạn thảo, cả `sed -i` của Git Bash).
+  Chép lên Linux bằng `scp` là hỏng (`$'': command not found`). `.gitattributes` chỉ sửa khi vào git, không sửa file trên ổ.
+  Trước khi `scp`: kiểm `grep -c $'' file` = 0; đổi bằng Python (`replace(b'
+', b'
+')`), đừng dùng `sed -i`.
 - Spring Security mặc định chặn nhúng iframe (`X-Frame-Options: DENY`); đã thay bằng CSP `frame-ancestors`.
