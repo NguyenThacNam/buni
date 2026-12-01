@@ -9,7 +9,6 @@ import {
   LogOut,
   Menu,
   X,
-  GraduationCap,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
@@ -67,20 +66,12 @@ function Sidebar({ onClose }) {
       {/* Logo khu vực */}
       <div className="px-6 py-5 border-b border-white/10 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2">
-          <div
-            className="w-8 h-8 rounded-lg flex items-center justify-center"
-            style={{ background: "#DC2626" }}
-          >
-            <GraduationCap className="w-4 h-4 text-white" />
-          </div>
-          <div className="leading-none">
-            <span className="text-white font-extrabold text-base tracking-tight">
-              BKAP AI
-            </span>
-            <span className="block text-[10px] text-white/40 font-medium tracking-widest uppercase">
-              Portal
-            </span>
-          </div>
+          <img
+            src="/khienBkap.png"
+            alt="BACHKHOA EDUCATION APTECH"
+            className="h-9 w-auto"
+          />
+          <span className="text-xl font-extrabold tracking-tight text-white">BUNI</span>
         </Link>
         {/* Nút đóng sidebar trên mobile */}
         {onClose && (
@@ -244,9 +235,7 @@ export default function DashboardLayout({ children }) {
           >
             <Menu className="w-5 h-5" />
           </button>
-          <span className="font-bold text-gray-800 text-sm">
-            BKAP AI Portal
-          </span>
+          <img src="/khienBkap.png" alt="BACHKHOA EDUCATION APTECH" className="h-8 w-auto" />
           <div style={{ width: 36 }} />
         </div>
 

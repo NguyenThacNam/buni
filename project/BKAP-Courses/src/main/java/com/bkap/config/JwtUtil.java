@@ -15,14 +15,7 @@ import io.jsonwebtoken.security.Keys;
 @Component
 public class JwtUtil {
 
-	/**
-	 * Khóa ký token, đọc từ application.properties thay vì viết cứng trong mã
-	 * nguồn — để đổi khóa trên máy chủ không phải build lại jar.
-	 *
-	 * Lưu ý: đổi khóa là mọi access token đang lưu hành mất hiệu lực ngay, người
-	 * dùng bị đăng xuất hàng loạt. Refresh token thì không sao vì nó nằm trong DB
-	 * chứ không phải JWT.
-	 */
+	
 	@Value("${app.jwt.secret}")
 	private String secret;
 
@@ -216,6 +209,39 @@ public class JwtUtil {
 		try {
 			Claims claims = getClaims(token);
 			if (!"file".equals(claims.get("muc_dich", String.class))) {
+				return null;
+			}
+			return claims.getSubject();
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
+	/** Số giờ vé quản trị sống, tính từ lúc đăng nhập ở trang chủ. */
+	private static final long SO_GIO_VE_QUAN_TRI = 8;
+
+	/**
+	 * Vé cho khu quản trị, đặt trong cookie.
+	 *
+	 * Vì sao cần loại vé riêng: khu /admin là trang do máy chủ dựng sẵn, trình
+	 * duyệt mở bằng request thường nên KHÔNG gửi kèm access token (token nằm
+	 * trong localStorage, chỉ gắn được vào lời gọi API). Không có vé này thì
+	 * người đã đăng nhập ở trang chủ vẫn phải gõ mật khẩu lần nữa khi vào /admin.
+	 *
+	 * Ngắn hạn hơn phiên thường (8 giờ) và chỉ cấp cho tài khoản là quản trị viên
+	 * bên LMS — xem LoginController.
+	 */
+	public String taoVeQuanTri(String username) {
+		long hetHan = System.currentTimeMillis() + SO_GIO_VE_QUAN_TRI * 60 * 60 * 1000;
+		return Jwts.builder().setSubject(username).claim("muc_dich", "quan_tri").setIssuedAt(new Date())
+				.setExpiration(new Date(hetHan)).signWith(getSigningKey(), SignatureAlgorithm.HS256).compact();
+	}
+
+	/** Tên đăng nhập trong vé quản trị; null nếu vé hỏng, hết hạn hoặc sai loại. */
+	public String docVeQuanTri(String token) {
+		try {
+			Claims claims = getClaims(token);
+			if (!"quan_tri".equals(claims.get("muc_dich", String.class))) {
 				return null;
 			}
 			return claims.getSubject();

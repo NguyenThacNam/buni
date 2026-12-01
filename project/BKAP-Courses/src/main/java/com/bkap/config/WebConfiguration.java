@@ -37,6 +37,9 @@ public class WebConfiguration {
 	@Autowired
 	private AdminMoodleAuthProvider adminMoodleAuthProvider;
 
+	@Autowired
+	private AdminCookieFilter adminCookieFilter;
+
 	/**
 	 * Chuỗi bảo mật RIÊNG cho khu quản trị Thymeleaf, chạy trước chuỗi API.
 	 *
@@ -63,11 +66,15 @@ public class WebConfiguration {
 				.formLogin(form -> form.loginPage("/admin/login").loginProcessingUrl("/admin/login")
 						.defaultSuccessUrl("/admin", true).failureUrl("/admin/login?error").permitAll())
 				.logout(logout -> logout.logoutUrl("/admin/logout").logoutSuccessUrl("/admin/login?logout")
-						.invalidateHttpSession(true).deleteCookies("JSESSIONID"))
+						.invalidateHttpSession(true).deleteCookies("JSESSIONID", AdminCookie.TEN))
 				// Xác thực bằng tài khoản LMS: mật khẩu và quyền quản trị đều do Moodle
 				// giữ, buni không còn bảng người dùng. Học viên gõ đúng mật khẩu vẫn bị
 				// chặn, vì provider đòi cờ quản trị site bên LMS.
-					.authenticationProvider(adminMoodleAuthProvider);
+					.authenticationProvider(adminMoodleAuthProvider)
+				// Vào thẳng khu quản trị bằng cookie cấp lúc đăng nhập ở trang chủ,
+				// khỏi gõ mật khẩu lần hai. Không có cookie thì vẫn rơi về form đăng
+				// nhập như cũ.
+				.addFilterBefore(adminCookieFilter, UsernamePasswordAuthenticationFilter.class);
 		return http.build();
 	}
 

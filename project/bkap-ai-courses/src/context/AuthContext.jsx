@@ -48,6 +48,10 @@ export function AuthProvider({ children }) {
       email: serverUser.user?.email,
       username: serverUser.user?.username,
       fullname: serverUser.user?.name || serverUser.user?.fullname,
+      // Backend báo tài khoản này có phải quản trị viên LMS không, để hiện mục
+      // "Khu quản trị" trong menu. Quyền thật vẫn do backend kiểm, cờ này chỉ
+      // quyết định có vẽ cái link hay không.
+      laQuanTri: serverUser.user?.laQuanTri === true,
       avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(
         serverUser.user?.name || serverUser.user?.username || "User",
       )}&background=C8102E&color=fff`,

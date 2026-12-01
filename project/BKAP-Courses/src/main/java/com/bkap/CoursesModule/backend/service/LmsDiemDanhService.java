@@ -104,7 +104,7 @@ public class LmsDiemDanhService {
 			// Tự điểm danh: chỉ bật khi giáo viên cho phép, đang trong giờ mở, và
 			// học viên chưa có trạng thái. Buổi kèm mã QR thì phải sang LMS nhập mật
 			// khẩu / quét mã — buni không kiểm được mật khẩu nên không ghi hộ.
-			b.put("coTheDiemDanh", ghi == null && dangMoTuDiemDanh(s, bayGio));
+			b.put("coTheDiemDanh", ghi == null && dangTrongGio(s, bayGio));
 			b.put("canQr", s.path("includeqrcode").asInt(0) == 1);
 
 			JsonNode trangThai = ghi == null ? null : trangThaiTheoId.get(ghi.path("statusid").asText());
@@ -172,7 +172,7 @@ public class LmsDiemDanhService {
 		if (buoi.path("includeqrcode").asInt(0) == 1) {
 			throw new LoiDiemDanh("Buổi này cần quét mã QR. Vui lòng điểm danh trên hệ thống LMS.");
 		}
-		if (!dangMoTuDiemDanh(buoi, bayGio)) {
+		if (!dangTrongGio(buoi, bayGio)) {
 			throw new LoiDiemDanh("Buổi này hiện không mở cho học viên tự điểm danh.");
 		}
 
@@ -187,20 +187,38 @@ public class LmsDiemDanhService {
 		f.add("takenbyid", String.valueOf(moodleUserId));
 		f.add("statusid", trangThai.path("id").asText());
 		f.add("statusset", buoi.path("statusset").asText("0"));
-		goiBangTokenHocVien(tokenHv, "mod_attendance_update_user_status", f);
+
+		// Buổi nào giáo viên đã bật "Học viên tự điểm danh" thì ghi bằng TOKEN CỦA
+		// HỌC VIÊN — Moodle tự kiểm, đúng tinh thần ai làm người nấy chịu.
+		//
+		// Buổi tạo từ trang quản trị buni KHÔNG có công tắc đó: Moodle chỉ cho
+		// mod_attendance_add_session nhận ba tham số (hoạt động, giờ bắt đầu, thời
+		// lượng), gửi kèm studentscanmark là trả invalidparameter, và mặc định bật
+		// sẵn trong cài đặt plugin cũng không áp dụng cho buổi tạo qua API (thử ngày
+		// 13/10/2026). Những buổi đó ghi bằng TOKEN DỊCH VỤ, tức buni ghi hộ.
+		//
+		// Ghi hộ vẫn an toàn: ở trên đã kiểm buổi có thật, học viên thuộc buổi, chưa
+		// có trạng thái, không phải buổi quét mã QR, và đang trong khung giờ của
+		// buổi. Trạng thái cũng do buni chọn theo giờ (quá hạn thì ghi đi muộn),
+		// không nhận từ trình duyệt.
+		if (buoi.path("studentscanmark").asInt(0) == 1) {
+			goiBangTokenHocVien(tokenHv, "mod_attendance_update_user_status", f);
+		} else {
+			goiBangTokenDichVu("mod_attendance_update_user_status", f);
+		}
 
 		return cuaHocVien(attendanceId, moodleUserId);
 	}
 
 	/**
-	 * Buổi đang mở cho tự điểm danh: giáo viên bật "Học viên tự điểm danh", và bây
-	 * giờ nằm trong khoảng [giờ bắt đầu - thời gian mở sớm, giờ kết thúc] — đúng
-	 * khoảng plugin cho phép.
+	 * Bây giờ nằm trong khoảng [giờ bắt đầu - thời gian mở sớm, giờ kết thúc], tức
+	 * đúng khoảng plugin cho phép ghi.
+	 *
+	 * KHÔNG xét công tắc "Học viên tự điểm danh" của buổi nữa — xem ghi chú ở
+	 * tuDiemDanh: buổi tạo từ buni luôn tắt công tắc đó mà Moodle không cho bật qua
+	 * API, nên buni tự giữ khung giờ và ghi hộ.
 	 */
-	private boolean dangMoTuDiemDanh(JsonNode buoi, long bayGio) {
-		if (buoi.path("studentscanmark").asInt(0) != 1) {
-			return false;
-		}
+	private boolean dangTrongGio(JsonNode buoi, long bayGio) {
 		long batDau = buoi.path("sessdate").asLong();
 		long moSom = buoi.path("studentsearlyopentime").asLong(0);
 		long ketThuc = batDau + buoi.path("duration").asLong(0);
@@ -229,6 +247,27 @@ public class LmsDiemDanhService {
 		}
 		long daQuaPhut = (bayGio - buoi.path("sessdate").asLong()) / 60;
 		return daQuaPhut > phutTinhMuon && muon != null ? muon : caoNhat;
+	}
+
+	/** POST bằng token dịch vụ của buni, dùng khi buổi không bật cho học viên tự ghi. */
+	private JsonNode goiBangTokenDichVu(String wsfunction, MultiValueMap<String, String> thamSo) {
+		try {
+			String url = moodleConfig.getBaseUrl() + "?wstoken=" + moodleConfig.getToken() + "&wsfunction=" + wsfunction
+					+ "&moodlewsrestformat=json";
+			HttpHeaders headers = new HttpHeaders();
+			headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+			String phanHoi = restTemplate.postForObject(url, new HttpEntity<>(thamSo, headers), String.class);
+			JsonNode r = objectMapper.readTree(phanHoi == null ? "{}" : phanHoi);
+			if (r.has("exception")) {
+				System.err.println("[LmsDiemDanh] " + wsfunction + " -> " + r.path("errorcode").asText(""));
+				throw new LoiDiemDanh("Hệ thống LMS từ chối ghi điểm danh. Vui lòng báo giáo viên.");
+			}
+			return r;
+		} catch (LoiDiemDanh e) {
+			throw e;
+		} catch (Exception e) {
+			throw new LoiDiemDanh("Không kết nối được tới hệ thống LMS. Vui lòng thử lại.");
+		}
 	}
 
 	/** POST bằng token học viên — token không nằm trên URL để khỏi lọt vào log máy chủ web. */

@@ -4,6 +4,7 @@ import { AlertCircle, ArrowLeft, Clock, Send } from "lucide-react";
 
 import { api } from "../../api/Api";
 import { bocCauHoi, goiDapAn } from "../../utils/quizHtml";
+import { lamSachHtml } from "../../utils/lamSachHtml";
 
 /**
  * Làm một lượt bài kiểm tra trên buni.
@@ -263,7 +264,7 @@ export default function QuizLamBaiPage() {
               </p>
               {c.boc ? (
                 <>
-                  <div className="noi-dung-lms mb-4 text-gray-900" dangerouslySetInnerHTML={{ __html: c.boc.deBai }} />
+                  <div className="noi-dung-lms mb-4 text-gray-900" dangerouslySetInnerHTML={{ __html: lamSachHtml(c.boc.deBai) }} />
                   <div className="space-y-2">
                     {c.boc.luaChon.map((l, j) => {
                       const dangChon = dapAn[c.slot] === l.value;
@@ -284,7 +285,7 @@ export default function QuizLamBaiPage() {
                             className="mt-0.5 accent-primary"
                           />
                           <span className="font-semibold text-gray-500">{String.fromCharCode(65 + j)}.</span>
-                          <span className="flex-1 text-gray-800" dangerouslySetInnerHTML={{ __html: l.nhan }} />
+                          <span className="flex-1 text-gray-800" dangerouslySetInnerHTML={{ __html: lamSachHtml(l.nhan) }} />
                         </label>
                       );
                     })}

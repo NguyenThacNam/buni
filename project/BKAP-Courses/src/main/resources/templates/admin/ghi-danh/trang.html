@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<!--
+  Ghi danh: chọn khóa, xem ai đang học, thêm người vào hoặc gỡ ra.
+
+  Gỡ ghi danh chỉ bỏ lượt học, KHÔNG xóa bài làm hay điểm — ghi danh lại là thấy
+  lại y nguyên. Vì vậy nút gỡ không cần hỏi lại nhiều lần.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: page('Ghi danh', 'Thêm hoặc gỡ học viên khỏi khóa học', 'ghi-danh', ~{::main})}">
+<body>
+<main>
+
+    <div class="card">
+        <div class="card__head">Chọn khóa học</div>
+        <div class="card__body">
+            <form th:action="@{/admin/ghi-danh}" method="get">
+                <div class="form-grid">
+                    <div class="form-group form-group--full">
+                        <select name="courseId" onchange="this.form.submit()">
+                            <option th:each="k : ${khoaHoc}" th:value="${k.id}" th:text="${k.ten}"
+                                    th:selected="${courseIdDaChon != null and courseIdDaChon == k.id}">Khóa</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${courseIdDaChon != null}">
+
+        <!-- ── ĐANG HỌC ────────────────────────────────────────── -->
+        <div class="card">
+            <div class="card__head">
+                <span>Đang học khóa này</span>
+                <span class="badge badge--info" th:text="${#lists.size(trongKhoa)} + ' học viên'">0</span>
+            </div>
+
+            <div class="empty" th:if="${#lists.isEmpty(trongKhoa)}">
+                <div class="empty__icon">∅</div>
+                <div class="empty__title">Chưa có học viên nào trong khóa</div>
+            </div>
+
+            <div class="table-wrap" th:unless="${#lists.isEmpty(trongKhoa)}">
+                <table class="data">
+                    <thead>
+                    <tr>
+                        <th>Họ tên</th>
+                        <th>Tên đăng nhập</th>
+                        <th>Email</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="hv : ${trongKhoa}">
+                        <td>
+                            <a class="cell-title" th:href="@{/admin/hoc-vien/{id}(id=${hv.id})}"
+                               th:text="${hv.hoTen}">Nguyễn Văn A</a>
+                        </td>
+                        <td th:text="${hv.username}">vana</td>
+                        <td th:text="${hv.email}">a@gmail.com</td>
+                        <td class="row-actions">
+                            <form th:action="@{/admin/ghi-danh/go}" method="post">
+                                <input type="hidden" name="courseId" th:value="${courseIdDaChon}">
+                                <input type="hidden" name="userId" th:value="${hv.id}">
+                                <button type="submit" class="btn-link btn-link--danger">Gỡ khỏi khóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ── THÊM VÀO KHÓA ───────────────────────────────────── -->
+        <div class="card">
+            <div class="card__head">Thêm học viên vào khóa</div>
+
+            <div class="empty" th:if="${#lists.isEmpty(chuaCo)}">
+                <div class="empty__icon">✓</div>
+                <div class="empty__title">Mọi tài khoản đều đã có trong khóa này</div>
+            </div>
+
+            <form th:unless="${#lists.isEmpty(chuaCo)}" th:action="@{/admin/ghi-danh/them}" method="post">
+                <input type="hidden" name="courseId" th:value="${courseIdDaChon}">
+                <div class="table-wrap">
+                    <table class="data">
+                        <thead>
+                        <tr>
+                            <th style="width:48px"></th>
+                            <th>Họ tên</th>
+                            <th>Tên đăng nhập</th>
+                            <th>Email</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="hv : ${chuaCo}">
+                            <td><input type="checkbox" name="userIds" th:value="${hv.id}"></td>
+                            <td class="cell-title" th:text="${hv.hoTen}">Nguyễn Văn A</td>
+                            <td th:text="${hv.username}">vana</td>
+                            <td th:text="${hv.email}">a@gmail.com</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card__body">
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary">Ghi danh những người đã chọn</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+</main>
+</body>
+</html>

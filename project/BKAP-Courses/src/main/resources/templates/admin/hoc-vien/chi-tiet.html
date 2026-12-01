@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<!--
+  Một học viên: sửa thông tin, đặt lại mật khẩu, khóa hoặc mở tài khoản.
+
+  KHÔNG có nút xóa tài khoản. Xóa bên Moodle là mất luôn bài làm, điểm và lịch
+  sử học; khóa tài khoản đạt đúng mục đích (không đăng nhập được nữa) mà vẫn giữ
+  được dữ liệu. Cần xóa thật thì làm tay trên LMS, có cảnh báo đầy đủ ở đó.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: page('Học viên', 'Thông tin lấy trực tiếp từ hệ thống LMS', 'hoc-vien', ~{::main})}">
+<body>
+<main>
+
+    <div class="toolbar">
+        <a th:href="@{/admin/hoc-vien}" class="btn btn--ghost">← Về danh sách</a>
+        <div class="toolbar__spacer"></div>
+        <span class="badge badge--danger" th:if="${hv.biKhoa}">Tài khoản đang bị khóa</span>
+    </div>
+
+    <div class="card">
+        <div class="card__head">
+            <span th:text="${hv.hoTen}">Nguyễn Văn A</span>
+            <span class="badge badge--muted" th:text="'@' + ${hv.username}">@vana</span>
+        </div>
+        <div class="card__body">
+            <form th:action="@{/admin/hoc-vien/{id}/sua(id=${hv.id})}" method="post">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Họ và tên đệm</label>
+                        <input type="text" name="ho" th:value="${hv.ho}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tên</label>
+                        <input type="text" name="ten" th:value="${hv.ten}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" th:value="${hv.email}" required>
+                        <span class="hint">Mỗi email chỉ dùng cho một tài khoản trên LMS.</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Điện thoại</label>
+                        <input type="text" name="dienThoai" th:value="${hv.dienThoai}">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary">Lưu thông tin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card__head">Đặt lại mật khẩu</div>
+        <div class="card__body">
+            <form th:action="@{/admin/hoc-vien/{id}/mat-khau(id=${hv.id})}" method="post">
+                <div class="form-grid">
+                    <div class="form-group form-group--full">
+                        <label>Mật khẩu mới</label>
+                        <input type="text" name="matKhauMoi" required autocomplete="off">
+                        <span class="hint">
+                            Cần <b>ít nhất 8 ký tự</b>, đủ <b>chữ thường</b>, <b>chữ hoa</b>, <b>chữ số</b>
+                            và <b>ký tự đặc biệt</b>. Ví dụ: <code>Hocvien@2026</code>.
+                        </span>
+                        <span class="hint">
+                            Để hiện rõ mà đọc cho học viên nên ô này không che. Đặt xong nhớ báo riêng
+                            cho học viên và nhắc họ tự đổi lại.
+                        </span>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary">Đặt lại mật khẩu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card__head">Trạng thái tài khoản</div>
+        <div class="card__body">
+            <p class="hint" th:if="${hv.biKhoa}">
+                Tài khoản đang bị khóa: học viên không đăng nhập được vào buni lẫn LMS.
+                Bài làm, điểm và tiến độ vẫn được giữ nguyên.
+            </p>
+            <p class="hint" th:unless="${hv.biKhoa}">
+                Khóa tài khoản khi học viên nghỉ học hoặc nghi bị lộ mật khẩu. Khóa rồi vẫn mở lại được,
+                không mất dữ liệu học tập.
+            </p>
+            <form th:action="@{/admin/hoc-vien/{id}/khoa(id=${hv.id})}" method="post">
+                <input type="hidden" name="khoa" th:value="${hv.biKhoa} ? 'false' : 'true'">
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary" th:if="${hv.biKhoa}">Mở khóa tài khoản</button>
+                    <button type="submit" class="btn btn--ghost" th:unless="${hv.biKhoa}">Khóa tài khoản</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</main>
+</body>
+</html>

@@ -35,10 +35,26 @@
         <nav class="sidebar__nav">
             <div class="sidebar__label">Quản lý</div>
 
-            <!-- Khu quản trị chỉ còn đúng trang này. Khóa học, danh mục, người dùng
-                 và ghi danh đều quản lý bên LMS — hai nơi cùng giữ một sự thật thì
-                 kiểu gì cũng lệch. Giữ lại nhập Excel vì Moodle không có sẵn cách
-                 nhập cả lớp bằng một file. -->
+            <!-- Các trang này KHÔNG giữ bản sao dữ liệu: mỗi lần mở là hỏi thẳng
+                 Moodle, mỗi lần sửa là ghi thẳng sang Moodle. Ghi chú cũ ở đây nói
+                 "hai nơi cùng giữ một sự thật thì kiểu gì cũng lệch" — đúng với bản
+                 sao trong CSDL buni, không đúng với việc gọi API. -->
+            <a th:href="@{/admin/hoc-vien}" class="sidebar__link"
+               th:classappend="${active == 'hoc-vien'} ? 'is-active'">
+                <span class="ico">◎</span> Học viên
+            </a>
+            <a th:href="@{/admin/ghi-danh}" class="sidebar__link"
+               th:classappend="${active == 'ghi-danh'} ? 'is-active'">
+                <span class="ico">⇄</span> Ghi danh
+            </a>
+            <a th:href="@{/admin/bao-cao}" class="sidebar__link"
+               th:classappend="${active == 'bao-cao'} ? 'is-active'">
+                <span class="ico">▤</span> Báo cáo
+            </a>
+            <a th:href="@{/admin/diem-danh}" class="sidebar__link"
+               th:classappend="${active == 'diem-danh'} ? 'is-active'">
+                <span class="ico">◷</span> Điểm danh
+            </a>
             <a th:href="@{/admin/user/import}" class="sidebar__link"
                th:classappend="${active == 'import'} ? 'is-active'">
                 <span class="ico">⬆</span> Nhập học viên

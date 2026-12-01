@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!--
+  Ba bảng theo dõi cả lớp. Dữ liệu lấy thẳng từ LMS mỗi lần mở trang, nên số
+  luôn khớp với Moodle; đổi lại bảng tiến độ và bảng điểm phải gọi lần lượt từng
+  học viên nên lớp đông sẽ hơi lâu.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: page('Báo cáo', 'Tiến độ học, điểm bài kiểm tra và điểm danh của cả lớp', 'bao-cao', ~{::main})}">
+<body>
+<main>
+
+    <div class="card">
+        <div class="card__head">Chọn khóa học và loại báo cáo</div>
+        <div class="card__body">
+            <form th:action="@{/admin/bao-cao}" method="get">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Khóa học</label>
+                        <select name="courseId" onchange="this.form.submit()">
+                            <option th:each="k : ${khoaHoc}" th:value="${k.id}" th:text="${k.ten}"
+                                    th:selected="${courseIdDaChon != null and courseIdDaChon == k.id}">Khóa</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Loại báo cáo</label>
+                        <select name="loai" onchange="this.form.submit()">
+                            <option value="tien-do" th:selected="${loai == 'tien-do'}">Tiến độ học</option>
+                            <option value="diem" th:selected="${loai == 'diem'}">Điểm bài kiểm tra</option>
+                            <option value="diem-danh" th:selected="${loai == 'diem-danh'}">Điểm danh</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card" th:if="${bang != null}">
+        <div class="card__head">
+            <span th:text="${bang.tieuDe}">Tiến độ học</span>
+            <span class="toolbar__spacer"></span>
+            <a class="btn btn--ghost btn--sm"
+               th:href="@{/admin/bao-cao/xuat.xlsx(courseId=${courseIdDaChon}, loai=${loai})}">⬇ Xuất Excel</a>
+        </div>
+
+        <div class="empty" th:if="${#lists.isEmpty(bang.dong)}">
+            <div class="empty__icon">∅</div>
+            <div class="empty__title">Khóa này chưa có học viên nào</div>
+        </div>
+
+        <div class="empty" th:if="${!#lists.isEmpty(bang.dong) and #lists.isEmpty(bang.cot)}">
+            <div class="empty__icon">∅</div>
+            <div class="empty__title">Chưa có dữ liệu để thống kê</div>
+            <p class="hint" th:if="${loai == 'tien-do'}">
+                Khóa chưa bật theo dõi hoàn thành cho bài nào. Bật trong phần cài đặt từng bài bên LMS.
+            </p>
+            <p class="hint" th:if="${loai == 'diem'}">Khóa chưa có bài kiểm tra nào.</p>
+            <p class="hint" th:if="${loai == 'diem-danh'}">Khóa chưa có buổi điểm danh nào.</p>
+        </div>
+
+        <div class="table-wrap" th:if="${!#lists.isEmpty(bang.dong) and !#lists.isEmpty(bang.cot)}">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Họ tên</th>
+                    <th th:each="c : ${bang.cot}">
+                        <span th:text="${c.ten}">Bài 1</span>
+                        <div class="cell-sub" th:if="${c.phu != ''}" th:text="${c.phu}">ghi chú</div>
+                    </th>
+                    <th th:text="${bang.tenCotTongKet}">Hoàn thành</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="d : ${bang.dong}">
+                    <td>
+                        <a class="cell-title" th:href="@{/admin/hoc-vien/{id}(id=${d.userId})}"
+                           th:text="${d.hoTen}">Nguyễn Văn A</a>
+                        <div class="cell-sub" th:text="'@' + ${d.username}">@vana</div>
+                    </td>
+                    <td th:each="o : ${d.o}" th:text="${o}">✓</td>
+                    <td><b th:text="${d.tongKet}">80%</b></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</main>
+</body>
+</html>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
-import { Menu, X, ChevronDown, LogOut, User, BookOpen } from "lucide-react";
-import { NAV_LINKS, SITE_NAME } from "../../data/constants";
+import { Menu, X, ChevronDown, LogOut, User, BookOpen, Shield } from "lucide-react";
+import { API_BASE_URL, NAV_LINKS, SITE_NAME } from "../../data/constants";
 import { useAuth } from "../../context/AuthContext";
 import { getAllCategoriesApi } from "../../api/CourseApi";
 import { dungCayDanhMuc } from "../../utils/categoryTree";
@@ -25,6 +25,9 @@ export default function Navbar() {
 
   // Lấy role từ user context hoặc mặc định là STUDENT
   const userRole = user?.role || "STUDENT";
+  // Khu quản trị là trang do máy chủ dựng, không thuộc React Router — phải mở
+  // bằng thẻ <a> và đúng gốc backend (lúc chạy dev thì React ở cổng khác).
+  const gocBackend = API_BASE_URL.replace(/\/api\/v1\/?$/, "");
 
   // Close mobile drawer when location/page changes
   useEffect(() => {
@@ -79,14 +82,16 @@ export default function Navbar() {
           {/* Logo & Branding */}
           <Link
             to="/"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             className="flex items-center space-x-2 focus-ring rounded-lg"
           >
-            <span className="font-heading text-2xl font-extrabold text-primary tracking-tight">
-              {SITE_NAME}
-            </span>
-            <span className="h-6 w-[2px] bg-gray-300 hidden sm:inline" />
-            <span className="font-sans text-xs font-semibold text-gray-500 hidden sm:inline tracking-wider uppercase">
-              APTECH
+            <img
+              src="/khienBkap.png"
+              alt={SITE_NAME}
+              className="h-12 w-auto sm:h-14"
+            />
+            <span className="font-heading text-2xl font-extrabold tracking-tight text-primary sm:text-3xl">
+              BUNI
             </span>
           </Link>
 
@@ -260,6 +265,15 @@ export default function Navbar() {
                           <User className="w-4 h-4 text-slate-400" />
                           Hồ sơ cá nhân
                         </Link>
+                        {user.laQuanTri && (
+                          <a
+                            href={`${gocBackend}/admin`}
+                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors font-semibold"
+                          >
+                            <Shield className="w-4 h-4 text-slate-400" />
+                            Khu quản trị
+                          </a>
+                        )}
                       </div>
 
                       {/* Logout */}

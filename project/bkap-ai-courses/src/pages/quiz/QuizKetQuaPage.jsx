@@ -4,6 +4,7 @@ import { AlertCircle, ArrowLeft, Check, X } from "lucide-react";
 
 import { api } from "../../api/Api";
 import { bocKetQua } from "../../utils/quizHtml";
+import { lamSachHtml } from "../../utils/lamSachHtml";
 
 /**
  * Kết quả một lượt đã nộp. Điểm và đáp án đúng do Moodle trả về, trong phạm vi
@@ -100,7 +101,7 @@ export default function QuizKetQuaPage() {
           {tomTat.length > 0 && (
             <div className="mt-4 space-y-1 text-sm text-gray-600">
               {tomTat.map((t, i) => (
-                <div key={i} dangerouslySetInnerHTML={{ __html: t.noiDung }} />
+                <div key={i} dangerouslySetInnerHTML={{ __html: lamSachHtml(t.noiDung) }} />
               ))}
             </div>
           )}
@@ -137,7 +138,7 @@ export default function QuizKetQuaPage() {
                     )}
                   </div>
 
-                  <div className="noi-dung-lms mb-4 text-gray-900" dangerouslySetInnerHTML={{ __html: c.boc.deBai }} />
+                  <div className="noi-dung-lms mb-4 text-gray-900" dangerouslySetInnerHTML={{ __html: lamSachHtml(c.boc.deBai) }} />
                   <div className="space-y-2">
                     {c.boc.luaChon.map((l, j) => (
                       <div
@@ -153,7 +154,7 @@ export default function QuizKetQuaPage() {
                         }`}
                       >
                         <span className="font-semibold text-gray-500">{String.fromCharCode(65 + j)}.</span>
-                        <span className="flex-1 text-gray-800" dangerouslySetInnerHTML={{ __html: l.nhan }} />
+                        <span className="flex-1 text-gray-800" dangerouslySetInnerHTML={{ __html: lamSachHtml(l.nhan) }} />
                         {l.daChon && <span className="text-xs font-semibold text-gray-500">Bạn chọn</span>}
                         {l.dung && <Check className="h-4 w-4 flex-shrink-0 text-green-600" />}
                       </div>

@@ -29,8 +29,15 @@ import com.bkap.UserModule.dto.LogoutRequest;
 @CrossOrigin("*")
 public class LogoutController {
 
+	@org.springframework.beans.factory.annotation.Autowired
+	private com.bkap.config.AdminCookie adminCookie;
+
 	@PostMapping()
-	public ResponseEntity<?> logout(@RequestBody(required = false) LogoutRequest request) {
+	public ResponseEntity<?> logout(@RequestBody(required = false) LogoutRequest request,
+			jakarta.servlet.http.HttpServletRequest req, jakarta.servlet.http.HttpServletResponse res) {
+		// Xóa luôn vé quản trị, nếu không thì đăng xuất ở trang chủ xong vào /admin
+		// vẫn còn nguyên quyền.
+		adminCookie.xoa(req, res);
 		return ResponseEntity.ok(Map.of("message", "Đăng xuất thành công!"));
 	}
 }

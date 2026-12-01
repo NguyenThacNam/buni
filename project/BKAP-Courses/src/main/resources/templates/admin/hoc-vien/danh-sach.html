@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!--
+  Danh sách học viên lấy thẳng từ LMS. Không có bản sao nào dưới buni, nên vừa
+  sửa bên Moodle là tải lại trang thấy ngay.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: page('Học viên', 'Tìm, sửa thông tin, đặt lại mật khẩu, khóa tài khoản', 'hoc-vien', ~{::main})}">
+<body>
+<main>
+
+    <div class="toolbar">
+        <form class="search-form" th:action="@{/admin/hoc-vien}" method="get">
+            <input class="search-input" type="search" name="q" th:value="${tuKhoa}"
+                   placeholder="Tìm theo họ tên, tên đăng nhập hoặc email…">
+            <button type="submit" class="btn btn--ghost">Tìm</button>
+            <a th:if="${tuKhoa != ''}" th:href="@{/admin/hoc-vien}" class="btn-link">Xóa lọc</a>
+        </form>
+        <div class="toolbar__spacer"></div>
+        <a th:href="@{/admin/user/import}" class="btn btn--primary">⬆ Nhập từ Excel</a>
+    </div>
+
+    <div class="card">
+        <div class="card__head">
+            <span>Tổng cộng</span>
+            <span class="badge badge--info" th:text="${#lists.size(danhSach)} + ' tài khoản'">0</span>
+        </div>
+
+        <div class="empty" th:if="${#lists.isEmpty(danhSach)}">
+            <div class="empty__icon">∅</div>
+            <div class="empty__title">Không có học viên nào khớp</div>
+        </div>
+
+        <div class="table-wrap" th:unless="${#lists.isEmpty(danhSach)}">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Họ tên</th>
+                    <th>Tên đăng nhập</th>
+                    <th>Email</th>
+                    <th>Điện thoại</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="hv : ${danhSach}">
+                    <td>
+                        <div class="cell-title" th:text="${hv.hoTen}">Nguyễn Văn A</div>
+                    </td>
+                    <td th:text="${hv.username}">vana</td>
+                    <td th:text="${hv.email}">a@gmail.com</td>
+                    <td th:text="${hv.dienThoai != '' ? hv.dienThoai : '—'}">—</td>
+                    <td>
+                        <span class="badge badge--danger" th:if="${hv.biKhoa}">Đã khóa</span>
+                        <span class="badge badge--ok" th:unless="${hv.biKhoa}">Đang dùng</span>
+                    </td>
+                    <td class="row-actions">
+                        <a th:href="@{/admin/hoc-vien/{id}(id=${hv.id})}" class="btn btn--ghost btn--sm">Xem</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</main>
+</body>
+</html>

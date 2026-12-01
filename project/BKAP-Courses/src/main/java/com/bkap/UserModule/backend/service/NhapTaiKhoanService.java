@@ -285,7 +285,7 @@ public class NhapTaiKhoanService {
 
 		if (!matKhau.isEmpty()) {
 			String loiMatKhau = kiemTraMatKhau(matKhau);
-			if (loiMatKhau != null) return loiMatKhau;
+			if (loiMatKhau != null) return loiMatKhau + " (Hoặc để trống để hệ thống tự sinh.)";
 		}
 		return null;
 	}
@@ -297,7 +297,7 @@ public class NhapTaiKhoanService {
 	 *
 	 * @return câu báo lỗi, hoặc null nếu mật khẩu đạt
 	 */
-	private String kiemTraMatKhau(String matKhau) {
+	public String kiemTraMatKhau(String matKhau) {
 		List<String> thieu = new ArrayList<>();
 		if (matKhau.length() < DO_DAI_MAT_KHAU_TOI_THIEU) thieu.add("ít nhất " + DO_DAI_MAT_KHAU_TOI_THIEU + " ký tự");
 		if (!matKhau.matches(".*[a-z].*")) thieu.add("chữ thường");
@@ -305,8 +305,7 @@ public class NhapTaiKhoanService {
 		if (!matKhau.matches(".*[0-9].*")) thieu.add("chữ số");
 		if (!matKhau.matches(".*[^a-zA-Z0-9].*")) thieu.add("ký tự đặc biệt");
 		if (thieu.isEmpty()) return null;
-		return "Mật khẩu trong file chưa đạt, còn thiếu: " + String.join(", ", thieu)
-				+ ". (Hoặc để trống để hệ thống tự sinh.)";
+		return "Mật khẩu chưa đạt, còn thiếu: " + String.join(", ", thieu) + ".";
 	}
 
 	/** Ghi danh vào khóa đã chọn. Hỏng thì ghi chú lại, không làm hỏng cả dòng. */

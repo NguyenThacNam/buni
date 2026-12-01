@@ -3,14 +3,7 @@ package com.bkap.config;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
-/**
- * Class này map trực tiếp với các property có prefix "moodle" trong
- * application.properties: moodle.base-url=... moodle.token=...
- * moodle.ws-format=json
- *
- * @ConfigurationProperties giúp Spring tự inject giá trị vào các field tương
- *                          ứng khi app khởi động.
- */
+
 @Component
 @ConfigurationProperties(prefix = "moodle")
 public class MoodleConfig {

@@ -27,13 +27,11 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 mb-12">
           {/* Column 1: Brand Info */}
           <div>
-            <div className="flex items-center space-x-2 mb-4">
-              <span className="font-heading text-2xl font-extrabold text-primary tracking-tight">
-                {SITE_NAME}
-              </span>
-              <span className="h-6 w-[2px] bg-gray-600" />
-              <span className="font-sans text-xs font-semibold text-gray-400 tracking-wider uppercase">
-                APTECH
+            {/* Khiên nền trong suốt + chữ BUNI, đồng bộ với thanh đầu trang. */}
+            <div className="flex items-center gap-2 mb-4">
+              <img src="/khienBkap.png" alt={SITE_NAME} className="h-11 w-auto" />
+              <span className="font-heading text-2xl font-extrabold tracking-tight text-white">
+                BUNI
               </span>
             </div>
             <p className="font-sans text-sm text-gray-300 mb-6 leading-relaxed">

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<!--
+  Tạo buổi điểm danh. Học viên tự điểm danh ở trang học bên buni, phần này chỉ
+  mở buổi ra.
+
+  Moodle không có hàm sửa tên hay xóa hoạt động điểm danh, nên trang này chỉ tạo
+  hoạt động khi khóa chưa có — sửa và xóa phải làm tay trên LMS.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: page('Điểm danh', 'Mở buổi điểm danh cho lớp', 'diem-danh', ~{::main})}">
+<body>
+<main>
+
+    <div class="card">
+        <div class="card__head">Chọn khóa học</div>
+        <div class="card__body">
+            <form th:action="@{/admin/diem-danh}" method="get">
+                <div class="form-grid">
+                    <div class="form-group form-group--full">
+                        <select name="courseId" onchange="this.form.submit()">
+                            <option th:each="k : ${khoaHoc}" th:value="${k.id}" th:text="${k.ten}"
+                                    th:selected="${courseIdDaChon != null and courseIdDaChon == k.id}">Khóa</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ── KHÓA CHƯA CÓ HOẠT ĐỘNG ĐIỂM DANH ────────────────────── -->
+    <div class="card" th:if="${courseIdDaChon != null and #lists.isEmpty(hoatDong)}">
+        <div class="card__head">Khóa này chưa có điểm danh</div>
+        <div class="card__body">
+            <p class="hint">
+                Tạo một hoạt động điểm danh cho khóa, sau đó mới mở được từng buổi.
+                Mỗi khóa thường chỉ cần một hoạt động, các buổi học nằm bên trong nó.
+            </p>
+            <form th:action="@{/admin/diem-danh/tao-hoat-dong}" method="post">
+                <input type="hidden" name="courseId" th:value="${courseIdDaChon}">
+                <div class="form-grid">
+                    <div class="form-group form-group--full">
+                        <label>Tên hiển thị cho học viên</label>
+                        <input type="text" name="ten" value="Điểm danh" required>
+                        <span class="hint">Đổi tên sau phải làm bên LMS, buni không sửa được.</span>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary">Tạo hoạt động điểm danh</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${attendanceIdDaChon != null}">
+
+        <!-- Khóa có nhiều hoạt động điểm danh thì cho chọn -->
+        <div class="card" th:if="${#lists.size(hoatDong) > 1}">
+            <div class="card__head">Chọn hoạt động điểm danh</div>
+            <div class="card__body">
+                <form th:action="@{/admin/diem-danh}" method="get">
+                    <input type="hidden" name="courseId" th:value="${courseIdDaChon}">
+                    <div class="form-grid">
+                        <div class="form-group form-group--full">
+                            <select name="attendanceId" onchange="this.form.submit()">
+                                <option th:each="h : ${hoatDong}" th:value="${h.instance}" th:text="${h.ten}"
+                                        th:selected="${attendanceIdDaChon == h.instance}">Điểm danh</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ── THÊM BUỔI ───────────────────────────────────────── -->
+        <div class="card">
+            <div class="card__head">Mở buổi điểm danh</div>
+            <div class="card__body">
+                <form th:action="@{/admin/diem-danh/tao-buoi}" method="post">
+                    <input type="hidden" name="courseId" th:value="${courseIdDaChon}">
+                    <input type="hidden" name="attendanceId" th:value="${attendanceIdDaChon}">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Bắt đầu lúc</label>
+                            <input type="datetime-local" name="batDau" required>
+                            <span class="hint">Giờ Việt Nam.</span>
+                        </div>
+                        <div class="form-group">
+                            <label>Kéo dài (phút)</label>
+                            <input type="number" name="soPhut" value="120" min="5" max="600" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Lặp lại hằng tuần</label>
+                            <input type="number" name="soTuan" value="1" min="1" max="30" required>
+                            <span class="hint">
+                                Để 1 là chỉ một buổi. Điền 10 thì tạo 10 buổi, mỗi tuần một buổi, cùng thứ cùng giờ.
+                            </span>
+                        </div>
+                        <div class="form-group">
+                            <label>Ghi chú (không bắt buộc)</label>
+                            <input type="text" name="moTa" placeholder="Buổi 1 — Giới thiệu môn học">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary">Tạo buổi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ── DANH SÁCH BUỔI ──────────────────────────────────── -->
+        <div class="card">
+            <div class="card__head">
+                <span>Các buổi đã mở</span>
+                <span class="badge badge--info" th:text="${#lists.size(buoi)} + ' buổi'">0</span>
+            </div>
+
+            <div class="empty" th:if="${#lists.isEmpty(buoi)}">
+                <div class="empty__icon">∅</div>
+                <div class="empty__title">Chưa có buổi nào</div>
+            </div>
+
+            <div class="table-wrap" th:unless="${#lists.isEmpty(buoi)}">
+                <table class="data">
+                    <thead>
+                    <tr>
+                        <th>Thời gian</th>
+                        <th>Kéo dài</th>
+                        <th>Ghi chú</th>
+                        <th>Trạng thái</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="b : ${buoi}">
+                        <td class="cell-title" th:text="${b.gioHienThi}">20/10/2026 08:00</td>
+                        <td th:text="${b.phut} + ' phút'">120 phút</td>
+                        <td th:text="${b.moTa != '' ? b.moTa : '—'}">—</td>
+                        <td>
+                            <span class="badge badge--muted" th:if="${b.daQua}">Đã xong</span>
+                            <span class="badge badge--ok" th:unless="${b.daQua}">Sắp tới</span>
+                        </td>
+                        <td class="row-actions">
+                            <form th:action="@{/admin/diem-danh/xoa-buoi}" method="post"
+                                  onsubmit="return confirm('Xóa buổi này? Dữ liệu điểm danh của buổi sẽ mất và không khôi phục được.');">
+                                <input type="hidden" name="courseId" th:value="${courseIdDaChon}">
+                                <input type="hidden" name="attendanceId" th:value="${attendanceIdDaChon}">
+                                <input type="hidden" name="sessionId" th:value="${b.id}">
+                                <button type="submit" class="btn-link btn-link--danger">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+</main>
+</body>
+</html>

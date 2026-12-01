@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.bkap.UserModule.backend.service.MoodleAuthService;
 import com.bkap.UserModule.backend.service.MoodleAuthService.NguoiDungLms;
 import com.bkap.UserModule.dto.LoginRequest;
+import com.bkap.config.AdminCookie;
 import com.bkap.config.JwtUtil;
 
 /**
@@ -39,8 +40,12 @@ public class LoginController {
 	@Autowired
 	private JwtUtil jwtUtil;
 
+	@Autowired
+	private AdminCookie adminCookie;
+
 	@PostMapping()
-	public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+	public ResponseEntity<?> login(@RequestBody LoginRequest request, jakarta.servlet.http.HttpServletRequest req,
+			jakarta.servlet.http.HttpServletResponse res) {
 		NguoiDungLms nguoiDung;
 		try {
 			nguoiDung = moodleAuthService.dangNhap(request.getUsername(), request.getPassword());
@@ -62,6 +67,14 @@ public class LoginController {
 		thongTin.put("last_login", doiNgayGio(nguoiDung.lanTruyCapCuoi()));
 		thongTin.put("createDate", doiNgay(nguoiDung.lanTruyCapDau()));
 		thongTin.put("status", true);
+		// Để frontend biết có hiện mục "Khu quản trị" trong menu tài khoản không.
+		thongTin.put("laQuanTri", nguoiDung.laAdmin());
+
+		// Quản trị viên LMS nhận thêm cookie vé quản trị: vào /admin là vào thẳng,
+		// không phải đăng nhập lần hai. Học viên không được cấp cookie này.
+		if (nguoiDung.laAdmin()) {
+			adminCookie.cap(req, res, nguoiDung.username());
+		}
 
 		Map<String, Object> phanHoi = new HashMap<>();
 		phanHoi.put("user", thongTin);

@@ -460,13 +460,11 @@ export default function AuthModal() {
 
             {/* Logo mini */}
             <div className="px-8 pt-7 pb-0 flex items-center gap-2 flex-shrink-0">
-              <span className="font-heading text-lg font-extrabold text-primary">
-                BACHKHOA EDUCATION
-              </span>
-              <span className="h-4 w-[2px] bg-gray-200" />
-              <span className="text-xs text-gray-400 uppercase tracking-wider font-semibold">
-                Aptech
-              </span>
+              <img
+                src="/khienBkap.png"
+                alt="BACHKHOA EDUCATION APTECH"
+                className="h-11 w-auto"
+              />
             </div>
 
             <div className="p-8 pt-5 overflow-y-auto">

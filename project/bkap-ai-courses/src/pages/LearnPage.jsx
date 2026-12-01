@@ -23,6 +23,7 @@ import XemPdf from "../components/learn/XemPdf";
 import BangDiemDanh from "../components/learn/BangDiemDanh";
 import BangTinKhoa from "../components/learn/BangTinKhoa";
 import KhungLms from "../components/learn/KhungLms";
+import { lamSachHtml } from "../utils/lamSachHtml";
 import { API_BASE_URL, CONTACT_INFO } from "../data/constants";
 
 /**
@@ -57,7 +58,9 @@ const duongDanDayDu = (duongDan) => (duongDan ? GOC_API + duongDan : null);
  *
  * GOC_API rỗng khi chạy thật, nên hàm này lúc đó không đổi gì cả.
  */
-const ganGocVaoHtml = (html) => {
+// Lọc mã độc trước (xem lamSachHtml), rồi mới gắn gốc API cho link file.
+const ganGocVaoHtml = (htmlGoc) => {
+  const html = lamSachHtml(htmlGoc);
   if (!html || !GOC_API) return html;
   return html.split('"/api/v1/learn/file').join(`"${GOC_API}/api/v1/learn/file`);
 };

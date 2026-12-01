@@ -27,6 +27,7 @@ import {
   getInitials,
 } from "../utils/courseHelpers";
 import CourseCard from "../components/ui/CourseCard";
+import { lamSachHtml } from "../utils/lamSachHtml";
 import { useAuth } from "../context/AuthContext";
 
 /**
@@ -672,7 +673,7 @@ export default function CourseDetail() {
               <div className="text-sm text-gray-600 leading-relaxed space-y-3">
                 <div
                   dangerouslySetInnerHTML={{
-                    __html: course.description || "Nội dung đang cập nhật...",
+                    __html: lamSachHtml(course.description) || "Nội dung đang cập nhật...",
                   }}
                 />
                 {/* Đoạn "75% thực hành", lab-guide, e-Project, giới thiệu việc

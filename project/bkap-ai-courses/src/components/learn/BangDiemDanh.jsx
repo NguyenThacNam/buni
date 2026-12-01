@@ -254,9 +254,6 @@ export default function BangDiemDanh({ courseId, cmid }) {
                   <p className="font-semibold tabular-nums text-gray-800">
                     {doiNgay(b.batDau)}
                   </p>
-                  {b.moTa && (
-                    <p className="mt-0.5 text-xs text-gray-500">{b.moTa}</p>
-                  )}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 tabular-nums text-gray-600">
                   {doiGio(b.batDau, b.thoiLuongPhut)}
@@ -276,7 +273,13 @@ export default function BangDiemDanh({ courseId, cmid }) {
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-gray-500">{b.ghiChu || ""}</td>
+                <td className="px-4 py-3 text-gray-500">
+                  {b.moTa && <p>{b.moTa}</p>}
+                  {b.ghiChu && (
+                    <p className={b.moTa ? "mt-0.5 text-xs" : ""}>{b.ghiChu}</p>
+                  )}
+                  {!b.moTa && !b.ghiChu && ""}
+                </td>
               </tr>
             ))}
           </tbody>
