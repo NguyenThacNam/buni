@@ -26,7 +26,8 @@ import { LMS_URL } from "../../data/constants";
  * khung co giãn vừa đúng bài, không để thừa khoảng trắng hay sinh thanh cuộn
  * lồng nhau. SCORM không có cơ chế đó nên giữ chiều cao cố định.
  *
- * Chỉ chạy khi buni và LMS cùng tên miền gốc (buni.vn và lms.buni.vn). Chạy ở
+ * Chỉ chạy khi giao diện và Moodle cùng tên miền gốc (lms.inolink.vn và
+ * moodle.inolink.vn; trước đây là buni.vn và lms.buni.vn). Chạy ở
  * localhost thì trình duyệt không gửi phiên Moodle vào khung, khung sẽ hiện màn
  * hình đăng nhập của Moodle.
  */

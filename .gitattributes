@@ -1,0 +1,3 @@
+# Script chay tren VPS Linux: luon giu xuong dong kieu LF, ke ca khi sua tren Windows.
+*.sh text eol=lf
+trien-khai/** text eol=lf

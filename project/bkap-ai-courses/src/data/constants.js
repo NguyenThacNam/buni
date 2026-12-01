@@ -1,7 +1,7 @@
 // ── Cấu hình lấy từ biến môi trường (.env / .env.development / .env.production) ──
 // Fallback là giá trị dùng khi build cùng origin với Spring Boot.
 export const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || "/api/v1";
-export const LMS_URL = process.env.REACT_APP_LMS_URL || "https://lms.buni.vn";
+export const LMS_URL = process.env.REACT_APP_LMS_URL || "https://moodle.inolink.vn";
 
 export const SITE_NAME = "BACHKHOA EDUCATION";
 export const SITE_SLOGAN = "Đào tạo CNTT Quốc tế – Hơn 23 năm kinh nghiệm";
